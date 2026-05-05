@@ -1,0 +1,20 @@
+package entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import enums.Role;
+
+@Entity
+@Data
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String email;
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    private Role role;
+}

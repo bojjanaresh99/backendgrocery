@@ -1,0 +1,16 @@
+package entity;
+
+@Entity
+@Data
+public class Subscription {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private Long vendorId;
+    private String planName;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private String status;
+}

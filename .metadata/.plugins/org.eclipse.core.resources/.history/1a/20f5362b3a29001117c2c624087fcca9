@@ -1,0 +1,5 @@
+package subscription_service.repository;
+
+public class PlanRepository {
+
+}

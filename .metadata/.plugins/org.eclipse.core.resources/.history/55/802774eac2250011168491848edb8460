@@ -1,0 +1,69 @@
+package service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import config.JwtUtil;
+import dto.RegisterRequest;
+import entity.User;
+import enums.Role;
+import repository.SubscriptionRepository;
+import repository.UserRepository;
+
+@Service
+public class AuthService {
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
+    private SubscriptionRepository subRepo;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    public String register(RegisterRequest req) {
+
+        User user = new User();
+        user.setEmail(req.getEmail());
+        user.setPassword(req.getPassword());
+        user.setRole(req.getRole());
+
+        userRepo.save(user);
+
+        // create subscription for admin & user
+        if (!req.getRole().equals(Role.SUPER_ADMIN)) {
+            Subscription sub = new Subscription();
+            sub.setUserId(user.getId());
+            sub.setPlanName("BASIC");
+            sub.setExpiryDate(LocalDate.now().plusMonths(1));
+            subRepo.save(sub);
+        }
+
+        return "User Registered";
+    }
+
+    public AuthResponse login(LoginRequest req) {
+
+        User user = userRepo.findByEmail(req.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!user.getPassword().equals(req.getPassword())) {
+            throw new RuntimeException("Invalid password");
+        }
+
+        // check subscription
+        if (!user.getRole().equals(Role.SUPER_ADMIN)) {
+            Subscription sub = subRepo.findByUserId(user.getId())
+                    .orElseThrow(() -> new RuntimeException("No subscription"));
+
+            if (sub.getExpiryDate().isBefore(LocalDate.now())) {
+                throw new RuntimeException("Subscription expired");
+            }
+        }
+
+        String token = jwtUtil.generateToken(user.getEmail());
+
+        return new AuthResponse(token, user.getRole().name());
+    }
+}

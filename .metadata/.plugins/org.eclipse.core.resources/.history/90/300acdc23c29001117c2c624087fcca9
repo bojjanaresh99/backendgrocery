@@ -1,0 +1,66 @@
+package subscription_service.service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import subscription_service.entity.Plan;
+import subscription_service.entity.Subscription;
+import subscription_service.repository.PlanRepository;
+import subscription_service.repository.SubscriptionRepository;
+
+@Service
+public class SubscriptionService {
+
+    @Autowired
+    private SubscriptionRepository repo;
+
+    @Autowired
+    private PlanRepository planRepo;
+
+    public Subscription create(Long userId, Long planId) {
+
+        try {
+            System.out.println("UserId: " + userId);
+            System.out.println("PlanId: " + planId);
+
+            Plan plan = planRepo.findById(planId)
+                    .orElseThrow(() -> new RuntimeException("Plan not found ❌"));
+
+            System.out.println("Plan Found: " + plan.getName());
+
+            Subscription sub = new Subscription();
+
+            sub.setUserId(userId);
+            sub.setPlan(plan); // 🔥 critical
+            sub.setStartDate(LocalDate.now());
+
+            if (plan.getPlanType() == null) {
+                throw new RuntimeException("PlanType is NULL ❌");
+            }
+
+            if (plan.getPlanType().name().equals("MONTHLY")) {
+                sub.setExpiryDate(LocalDate.now().plusMonths(1));
+            } else {
+                sub.setExpiryDate(LocalDate.now().plusYears(1));
+            }
+
+            sub.setStatus("ACTIVE");
+
+            Subscription saved = repo.save(sub);
+
+            System.out.println("Saved Subscription ID: " + saved.getId());
+
+            return saved;
+
+        } catch (Exception e) {
+            e.printStackTrace(); // 🔥 MUST SEE THIS
+            throw new RuntimeException("Subscription failed: " + e.getMessage());
+        }
+    }
+    public List<Subscription> getAll() {
+        return repo.findAll();
+    }
+}

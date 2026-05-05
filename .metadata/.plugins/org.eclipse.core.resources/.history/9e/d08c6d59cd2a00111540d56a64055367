@@ -1,0 +1,24 @@
+package subscription_service.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import subscription_service.entity.Plan;
+import subscription_service.repository.PlanRepository;
+
+@Service
+public class PlanService {
+
+    @Autowired
+    private PlanRepository repo;
+
+    public Plan create(Plan plan) {
+        return repo.save(plan);
+    }
+
+    public List<Plan> getAll() {
+        return repo.findAll();
+    }
+}

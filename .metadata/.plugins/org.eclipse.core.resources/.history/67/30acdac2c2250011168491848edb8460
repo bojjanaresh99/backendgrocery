@@ -1,0 +1,10 @@
+package dto;
+
+public class RegisterRequest {
+
+	public String getEmail() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+}

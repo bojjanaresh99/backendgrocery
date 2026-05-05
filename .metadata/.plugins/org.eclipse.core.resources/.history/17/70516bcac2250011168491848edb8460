@@ -1,0 +1,15 @@
+package dto;
+
+public class RegisterRequest {
+
+	public String getEmail() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	public String getPassword() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+}

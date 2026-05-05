@@ -1,0 +1,54 @@
+package entity;
+
+import java.time.LocalDate;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Entity
+@Data
+@Table(name = "subscriptions")
+public class Subscription {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private Long userId; // ✅ changed from vendorId
+
+    private String planName;
+
+    private LocalDate startDate;
+
+    private LocalDate expiryDate; // ✅ changed from endDate
+
+    private String status;
+
+	/**
+	 * @return the userId
+	 */
+	public Long getUserId() {
+		return userId;
+	}
+
+	/**
+	 * @param userId the userId to set
+	 */
+	public void setUserId(Long userId) {
+		this.userId = userId;
+	}
+
+	/**
+	 * @return the planName
+	 */
+	public String getPlanName() {
+		return planName;
+	}
+
+	/**
+	 * @param planName the planName to set
+	 */
+	public void setPlanName(String planName) {
+		this.planName = planName;
+	}
+}

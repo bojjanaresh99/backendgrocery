@@ -1,0 +1,38 @@
+package subscription_service.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;       // ✅ Correct Spring import
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import subscription_service.entity.Vendor;
+import subscription_service.entity.VendorEnquiry;
+import subscription_service.service.VendorService;
+
+@RestController
+@RequestMapping("/api/vendors")
+public class VendorController {
+
+    @Autowired
+    private VendorService service;
+
+    // 👉 Enquiry
+    @PostMapping("/enquiry")
+    public VendorEnquiry enquiry(@RequestBody VendorEnquiry req) {
+        return service.createEnquiry(req);
+    }
+
+    // 👉 Admin approves
+    @PostMapping("/approve/{id}")
+    public Vendor approve(@PathVariable Long id) {
+        return service.approveVendor(id);
+    }
+
+    // 👉 After payment
+    @PostMapping("/activate/{vendorId}")
+    public String activate(@PathVariable Long vendorId) {
+        return service.activateVendor(vendorId);
+    }
+}

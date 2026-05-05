@@ -1,0 +1,67 @@
+package subscription_service.entity;
+
+import java.util.Set;
+
+import jakarta.persistence.*;
+import subscription_service.enums.Module;
+import subscription_service.enums.PlanType;
+
+@Entity
+@Table(name = "plans")
+public class Plan {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @Enumerated(EnumType.STRING)
+    private PlanType planType;
+
+    private Double price;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    private Set<Module> modules;
+
+    // ✅ GETTERS
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public PlanType getPlanType() {
+        return planType;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public Set<Module> getModules() {
+        return modules;
+    }
+
+    // ✅ SETTERS
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setPlanType(PlanType planType) {
+        this.planType = planType;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public void setModules(Set<Module> modules) {
+        this.modules = modules;
+    }
+}

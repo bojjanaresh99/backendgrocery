@@ -1,0 +1,75 @@
+package subscription_service.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import subscription_service.dto.CredentialResponse;
+import subscription_service.entity.Vendor;
+import subscription_service.entity.VendorEnquiry;
+import subscription_service.service.VendorService;
+
+@RestController
+@RequestMapping("/api/vendors")
+@CrossOrigin(origins = "*")
+public class VendorController {
+
+    @Autowired
+    private VendorService service;
+
+    // ✅ Step 1 — Submit Enquiry
+    @PostMapping("/enquiry")
+    public VendorEnquiry enquiry(@RequestBody VendorEnquiry req) {
+        return service.createEnquiry(req);
+    }
+
+    // ✅ Step 2 — Admin Approves
+    @PostMapping("/approve/{id}")
+    public Vendor approve(@PathVariable Long id) {
+        return service.approveVendor(id);
+    }
+
+    // ✅ Step 3 — Vendor Selects Plan
+    @PostMapping("/subscribe/{vendorId}")
+    public String subscribe(
+            @PathVariable Long vendorId,
+            @RequestParam Long planId) {
+        return service.purchaseSubscription(vendorId, planId);
+    }
+
+    // ✅ Step 4 — Payment → Returns Credentials
+    @PostMapping("/payment/{vendorId}")
+    public CredentialResponse payment(
+            @PathVariable Long vendorId,
+            @RequestParam Long planId) {
+        return service.processPayment(vendorId, planId);
+    }
+
+    // ✅ Manual Activate (optional)
+    @PostMapping("/activate/{vendorId}")
+    public String activate(@PathVariable Long vendorId) {
+        return service.activateVendor(vendorId);
+    }
+}
+```
+
+---
+
+## API Flow Summary
+```
+1. POST /api/vendors/enquiry              → Submit company details
+         Body: { companyName, email, mobile, name }
+
+2. POST /api/vendors/approve/{enquiryId}  → Admin approves vendor
+
+3. GET  /api/plans/all                    → Vendor views available plans
+
+4. POST /api/vendors/subscribe/{vendorId}?planId=1  → Vendor selects plan
+
+5. POST /api/vendors/payment/{vendorId}?planId=1    → Payment success
+         Response: {
+           "message": "Payment successful! ✅",
+           "username": "techcorp@vendor.com",
+           "password": "techcorp@A1B2C3",
+           "planName": "Basic",
+           "expiryDate": "2027-03-29"
+         }

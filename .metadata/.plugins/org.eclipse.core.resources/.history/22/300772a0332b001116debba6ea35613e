@@ -1,0 +1,25 @@
+@RestController
+@RequestMapping("/api/vendors")
+public class VendorController {
+
+    @Autowired
+    private VendorService service;
+
+    // 👉 Enquiry
+    @PostMapping("/enquiry")
+    public VendorEnquiry enquiry(@RequestBody VendorEnquiry req) {
+        return service.createEnquiry(req);
+    }
+
+    // 👉 Admin approves
+    @PostMapping("/approve/{id}")
+    public Vendor approve(@PathVariable Long id) {
+        return service.approveVendor(id);
+    }
+
+    // 👉 After payment
+    @PostMapping("/activate/{vendorId}")
+    public String activate(@PathVariable Long vendorId) {
+        return service.activateVendor(vendorId);
+    }
+}

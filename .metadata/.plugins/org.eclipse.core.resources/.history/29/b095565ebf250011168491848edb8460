@@ -1,0 +1,23 @@
+package repository;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import entity.Product;
+
+@Service
+public class ProductRepository {
+
+    @Autowired
+    private ProductRepository repo;
+
+    public Product save(Product product) {
+        return repo.save(product);
+    }
+
+    public List<Product> getAll() {
+        return repo.findAll();
+    }
+}

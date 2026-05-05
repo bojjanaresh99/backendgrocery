@@ -1,0 +1,8 @@
+package subscription_service.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import subscription_service.entity.VendorCredential;
+
+public interface VendorCredentialRepository extends JpaRepository<VendorCredential, Long> {
+    VendorCredential findByVendorId(Long vendorId);
+}

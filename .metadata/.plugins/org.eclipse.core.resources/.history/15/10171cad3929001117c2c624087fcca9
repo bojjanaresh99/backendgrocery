@@ -1,0 +1,5 @@
+package subscription_service.enums;
+
+public enum PlanType {
+
+}

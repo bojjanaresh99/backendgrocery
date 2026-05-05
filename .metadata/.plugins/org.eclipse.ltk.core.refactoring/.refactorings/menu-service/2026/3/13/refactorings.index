@@ -1,0 +1,5 @@
+1774163156534	Encapsulate field 'name, ...'
+1774163164632	Encapsulate field 'category, ...'
+1774163173442	Encapsulate field 'price, ...'
+1774163185504	Encapsulate field 'stock, ...'
+1774163917472	Rename type 'ProductService'

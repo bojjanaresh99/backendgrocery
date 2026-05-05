@@ -1,0 +1,25 @@
+package subscription_service.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import subscription_service.entity.Plan;
+import subscription_service.service.PlanService;
+
+@RestController
+@RequestMapping("/api/plans")
+@CrossOrigin("*")
+public class PlanController {
+
+    @Autowired
+    private PlanService service;
+
+    // ✅ CREATE PLAN BY ADMIN
+    @PostMapping("/create")
+    public Plan createPlan(
+            @RequestParam Long adminId,
+            @RequestBody Plan plan) {
+
+        return service.createPlan(adminId, plan);
+    }
+}

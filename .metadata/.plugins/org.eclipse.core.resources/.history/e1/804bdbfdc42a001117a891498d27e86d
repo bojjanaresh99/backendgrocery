@@ -1,0 +1,14 @@
+package subscription_service.dto;
+
+import subscription_service.enums.Role;
+
+public class RegisterRequest {
+
+    private String name;      // ✅ NEW
+    private String mobile;    // ✅ NEW
+    private String email;
+    private String password;
+    private Role role;
+
+    // getters & setters
+}

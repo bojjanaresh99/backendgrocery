@@ -1,0 +1,88 @@
+package subscription_service.service;
+
+import java.time.LocalDate;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import subscription_service.config.JwtUtil;
+import subscription_service.dto.AuthResponse;
+import subscription_service.dto.LoginRequest;
+import subscription_service.dto.RegisterRequest;
+import subscription_service.entity.Subscription;
+import subscription_service.entity.User;
+import subscription_service.enums.Role;
+import subscription_service.repository.SubscriptionRepository;
+import subscription_service.repository.UserRepository;
+
+@Service
+public class AuthService {
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
+    private SubscriptionRepository subRepo;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    // ✅ REGISTER
+    public String register(RegisterRequest req) {
+
+        // 🔴 Check user already exists
+        if (userRepo.findByEmail(req.getEmail()).isPresent()) {
+            throw new RuntimeException("Email already registered ❌");
+        }
+
+        User user = new User();
+        user.setEmail(req.getEmail());
+
+        // ✅ Encode password
+        user.setPassword(passwordEncoder.encode(req.getPassword()));
+
+        user.setRole(req.getRole());
+
+        userRepo.save(user);
+
+        // ✅ Create subscription for ADMIN & USER
+        if (!req.getRole().equals(Role.SUPER_ADMIN)) {
+
+            Subscription sub = new Subscription();
+            sub.setUserId(user.getId());
+            sub.setPlanName("BASIC");
+            sub.setExpiryDate(LocalDate.now().plusMonths(1));
+            sub.setStatus("ACTIVE");
+
+            subRepo.save(sub);
+        }
+
+        return "User Registered Successfully ✅";
+    }
+
+    // ✅ LOGIN
+    public AuthResponse login(LoginRequest req) {
+
+        System.out.println("Login request: " + req.getEmail());
+
+        User user = userRepo.findByEmail(req.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found ❌"));
+
+        System.out.println("User found: " + user.getEmail());
+
+        // ✅ Correct password check
+        if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+            throw new RuntimeException("Invalid password ❌");
+        }
+
+        String token = jwtUtil.generateToken(user.getEmail());
+
+        System.out.println("Token generated");
+
+        return new AuthResponse(token, user.getRole().name());
+    }
+}

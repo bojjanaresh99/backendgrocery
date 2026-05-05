@@ -1,0 +1,15 @@
+package subscription_service.enums;
+
+public enum Module {
+
+    DASHBOARD,
+    BUSINESS_PROFILE,
+    SETTINGS_CONTROLS,
+    PRODUCTS_PRICING,
+    ORDER_MANAGEMENT,
+    CUSTOMER_MANAGEMENT,
+    REPORTS_ANALYTICS,
+    NOTIFICATIONS,
+    INVENTORY,
+    DELIVERY_MANAGEMENT
+}

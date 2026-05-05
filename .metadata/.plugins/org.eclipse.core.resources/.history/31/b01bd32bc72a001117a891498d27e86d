@@ -1,0 +1,65 @@
+package subscription_service.service;
+
+import java.time.LocalDate;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import subscription_service.dto.*;
+import subscription_service.entity.*;
+import subscription_service.repository.*;
+
+@Service
+public class AuthService {
+
+    @Autowired private UserRepository userRepo;
+    @Autowired private SubscriptionRepository subRepo;
+    @Autowired private PasswordEncoder passwordEncoder;
+
+    public String register(RegisterRequest req) {
+
+        if (userRepo.findByEmail(req.getEmail()).isPresent()) {
+            throw new RuntimeException("Email already exists ❌");
+        }
+
+        User user = new User();
+        user.setName(req.getName());
+        user.setMobile(req.getMobile());
+        user.setEmail(req.getEmail());
+        user.setPassword(passwordEncoder.encode(req.getPassword()));
+        user.setRole(req.getRole());
+
+        userRepo.save(user);
+
+        return "User Registered Successfully ✅";
+    }
+
+    public AuthResponse login(LoginRequest req) {
+
+        User user = userRepo.findByEmail(req.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found ❌"));
+
+        if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+            throw new RuntimeException("Invalid password ❌");
+        }
+
+        String token = "test-token";
+
+        Subscription sub = subRepo.findTopByUserIdOrderByIdDesc(user.getId());
+
+        boolean isSubscribed = sub != null &&
+                sub.getExpiryDate() != null &&
+                sub.getExpiryDate().isAfter(LocalDate.now());
+
+        return new AuthResponse(
+                token,
+                user.getRole().name(),
+                user.getId(),
+                user.getEmail(),
+                user.getName(),
+                user.getMobile(),
+                isSubscribed
+        );
+    }
+}

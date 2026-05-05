@@ -1,0 +1,79 @@
+package subscription_service.service;
+
+import java.time.LocalDate;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import subscription_service.config.JwtUtil;
+import subscription_service.dto.AuthResponse;
+import subscription_service.dto.LoginRequest;
+import subscription_service.dto.RegisterRequest;
+import subscription_service.entity.Subscription;
+import subscription_service.entity.User;
+import subscription_service.enums.Role;
+import subscription_service.repository.SubscriptionRepository;
+import subscription_service.repository.UserRepository;
+
+@Service
+public class AuthService {
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
+    private SubscriptionRepository subRepo;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    // ✅ REGISTER
+    public String register(RegisterRequest req) {
+
+        User user = new User();
+        user.setEmail(req.getEmail());
+        user.setPassword(req.getPassword());
+        user.setRole(req.getRole());
+
+        userRepo.save(user);
+
+        // ✅ Create subscription for ADMIN & USER
+        if (!req.getRole().equals(Role.SUPER_ADMIN)) {
+
+            Subscription sub = new Subscription();
+            sub.setUserId(user.getId());
+            sub.setPlanName("BASIC");
+            sub.setExpiryDate(LocalDate.now().plusMonths(1));
+            sub.setStatus("ACTIVE");
+
+            subRepo.save(sub);
+        }
+
+        return "User Registered Successfully ✅";
+    }
+
+    // ✅ LOGIN
+    public AuthResponse login(LoginRequest req) {
+
+        User user = userRepo.findByEmail(req.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!user.getPassword().equals(req.getPassword())) {
+            throw new RuntimeException("Invalid password ❌");
+        }
+
+        if (!user.getRole().equals(Role.SUPER_ADMIN)) {
+
+            Subscription sub = subRepo.findByUserId(user.getId())
+                    .orElseThrow(() -> new RuntimeException("No subscription found"));
+
+            if (sub.getExpiryDate().isBefore(LocalDate.now())) {
+                throw new RuntimeException("Subscription expired ❌");
+            }
+        }
+
+        String token = jwtUtil.generateToken(user.getEmail());
+
+        return new AuthResponse(token, user.getRole().name());
+    }
+}

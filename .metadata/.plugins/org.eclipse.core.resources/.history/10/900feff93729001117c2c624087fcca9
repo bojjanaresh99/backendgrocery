@@ -1,0 +1,30 @@
+package subscription_service.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import subscription_service.dto.AuthResponse;
+import subscription_service.dto.LoginRequest;
+import subscription_service.dto.RegisterRequest;
+import subscription_service.service.AuthService;
+
+@RestController
+@RequestMapping("/api/auth")
+@CrossOrigin(origins = "*")
+public class AuthController {
+
+    @Autowired
+    private AuthService service;
+
+    // ✅ REGISTER API
+    @PostMapping("/register")
+    public String register(@RequestBody RegisterRequest req) {
+        return service.register(req);
+    }
+
+    // ✅ LOGIN API
+    @PostMapping("/login")
+    public AuthResponse login(@RequestBody LoginRequest req) {
+        return service.login(req);
+    }
+}

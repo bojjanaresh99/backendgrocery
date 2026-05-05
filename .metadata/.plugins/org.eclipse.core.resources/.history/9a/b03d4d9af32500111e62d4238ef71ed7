@@ -1,0 +1,50 @@
+package subscription_service.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import subscription_service.dto.AuthResponse;
+import subscription_service.dto.LoginRequest;
+import subscription_service.dto.RegisterRequest;
+import subscription_service.entity.User;
+import subscription_service.enums.Role;
+import subscription_service.repository.UserRepository;
+import subscription_service.config.JwtUtil;
+
+@Service
+public class AuthService {
+
+    @Autowired
+    private UserRepository userRepo;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    // ✅ REGISTER
+    public String register(RegisterRequest req) {
+
+        User user = new User();
+        user.setEmail(req.getEmail());
+        user.setPassword(req.getPassword());
+        user.setRole(req.getRole());
+
+        userRepo.save(user);
+
+        return "User Registered Successfully ✅";
+    }
+
+    // ✅ LOGIN (PUT YOUR CODE HERE)
+    public AuthResponse login(LoginRequest req) {
+
+        User user = userRepo.findByEmail(req.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found ❌"));
+
+        if (!user.getPassword().equals(req.getPassword())) {
+            throw new RuntimeException("Invalid password ❌");
+        }
+
+        String token = jwtUtil.generateToken(user.getEmail());
+
+        return new AuthResponse(token, user.getRole().name());
+    }
+}
