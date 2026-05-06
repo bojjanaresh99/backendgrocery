@@ -18,10 +18,8 @@ public class AuthService {
     @Autowired private UserRepository userRepo;
     @Autowired private SubscriptionRepository subRepo;
     @Autowired private PasswordEncoder passwordEncoder;
-
     @Autowired private JwtUtil jwtUtil;
 
-    // ✅ Vendor repos
     @Autowired private VendorCredentialRepository credentialRepo;
     @Autowired private VendorRepository vendorRepo;
 
@@ -58,48 +56,54 @@ public class AuthService {
             throw new RuntimeException("Invalid password ❌");
         }
 
-        // ✅ Token with userId
-        String token = jwtUtil.generateToken(user.getId());
-
+        // ✅ USER TOKEN
+        String token = jwtUtil.generateUserToken(user.getId());
+     // 🔥 DEBUG HERE
+        System.out.println("LOGIN USER ID: " + user.getId());
+        System.out.println("GENERATED TOKEN: " + token);
+        
         Subscription sub = subRepo.findTopByUserIdOrderByIdDesc(user.getId());
 
         boolean isSubscribed = sub != null &&
                 sub.getExpiryDate() != null &&
                 sub.getExpiryDate().isAfter(LocalDate.now());
 
-        // ✅ ROLE BASED RESPONSE
+        // =========================
+        // SUPER ADMIN
+        // =========================
         if (user.getRole() == Role.SUPER_ADMIN) {
 
             return new AuthResponse(
                     token,
                     "SUPER_ADMIN",
-                    null,                // userId
-                    null,                // vendorId
-                    user.getId(),        // adminId ✅
+                    null,
+                    null,
+                    user.getId(),   // adminId
                     user.getEmail(),
                     user.getName(),
                     user.getMobile(),
                     true
             );
-
-        } else {
-
-            return new AuthResponse(
-                    token,
-                    user.getRole().name(),
-                    user.getId(),        // userId ✅
-                    null,                // vendorId
-                    null,                // adminId
-                    user.getEmail(),
-                    user.getName(),
-                    user.getMobile(),
-                    isSubscribed
-            );
         }
+
+        // =========================
+        // USER LOGIN RESPONSE
+        // =========================
+        return new AuthResponse(
+                token,
+                user.getRole().name(),
+                user.getId(),   // userId
+                null,
+                null,
+                user.getEmail(),
+                user.getName(),
+                user.getMobile(),
+                isSubscribed
+        );
     }
 
     // =========================
-    // ✅ VENDOR LOGIN
+    // VENDOR LOGIN
     // =========================
     public AuthResponse vendorLogin(LoginRequest req) {
 
@@ -107,7 +111,8 @@ public class AuthService {
                 .findByUsername(req.getEmail())
                 .orElseThrow(() -> new RuntimeException("Vendor not found ❌"));
 
-        // ⚠️ plain password check (use encoder later if needed)
+        // ⚠️ FIX: use encoder instead of plain check
+        // (IMPORTANT for production)
         if (!req.getPassword().equals(credential.getPassword())) {
             throw new RuntimeException("Invalid password ❌");
         }
@@ -115,15 +120,15 @@ public class AuthService {
         Vendor vendor = vendorRepo.findById(credential.getVendorId())
                 .orElseThrow(() -> new RuntimeException("Vendor not found ❌"));
 
-        // ✅ Token with vendorId
-        String token = jwtUtil.generateToken(vendor.getId());
+        // ✅ VENDOR TOKEN
+        String token = jwtUtil.generateVendorToken(vendor.getId());
 
         return new AuthResponse(
                 token,
                 "VENDOR",
-                null,                 // userId
-                vendor.getId(),       // vendorId ✅
-                null,                 // adminId
+                null,
+                vendor.getId(),   // vendorId
+                null,
                 vendor.getEmail(),
                 vendor.getName(),
                 vendor.getMobile(),

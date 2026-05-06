@@ -23,26 +23,43 @@ public class JwtFilter implements Filter {
 
         String authHeader = req.getHeader("Authorization");
 
-        // 🔍 DEBUG LOG
         System.out.println("Authorization Header: " + authHeader);
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
 
             String token = authHeader.substring(7);
 
+            // ✅ EMPTY TOKEN CHECK
+            if (token.trim().isEmpty()) {
+                res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token missing ❌");
+                return;
+            }
+
             try {
+
+                Long userId = jwtUtil.extractUserId(token);
                 Long vendorId = jwtUtil.extractVendorId(token);
 
-                // 🔍 DEBUG LOG
+                System.out.println("Extracted userId: " + userId);
                 System.out.println("Extracted vendorId: " + vendorId);
+
+                if (userId != null) {
+                    req.setAttribute("userId", userId);
+                }
 
                 if (vendorId != null) {
                     req.setAttribute("vendorId", vendorId);
                 }
 
+                // ❌ INVALID TOKEN
+                if (userId == null && vendorId == null) {
+                    res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid Token ❌");
+                    return;
+                }
+
             } catch (Exception e) {
-                e.printStackTrace(); // 🔍 debug error
-                res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid Token");
+                e.printStackTrace();
+                res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid Token ❌");
                 return;
             }
         } else {
